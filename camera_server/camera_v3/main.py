@@ -98,7 +98,7 @@ def main() -> None:
     logger.info(f".env files loaded: {[str(p) for p in env_files] or 'none'} (searched {[str(p) for p in ENV_FILES]})")
 
     from camera_v3 import mcp_server
-    from camera_v3.config import load_config
+    from camera_v3.config import load_config, server_headers
     from camera_v3.image_store import S3Store
     from camera_v3.ws_sender import WebSocketSender
 
@@ -107,7 +107,7 @@ def main() -> None:
     cfg.log_summary()
 
     s3_store = S3Store()
-    ws = WebSocketSender(f"ws://{cfg.aura_server_ip}:{cfg.ws_port}", cfg.q_max)
+    ws = WebSocketSender(f"ws://{cfg.aura_server_ip}:{cfg.ws_port}", cfg.q_max, headers=server_headers())
     ws_status = lambda: {"connected": ws.connected, "queue": ws.qsize(), "sent": ws.sent}
 
     source, loop, image_store, service = build(cfg, s3_store, ws.enqueue, ws_status)

@@ -23,9 +23,9 @@ VIEW_INFO_API = "https://auraaiinc.com/api/v1/ai-cat/camera-server/view-info/{de
 # Environment variables read anywhere in camera_v3, logged at startup (secrets masked).
 ENV_SETTINGS = (
     "DEVICE_ID_OVERRIDE", "MODELS_CONFIG", "MCP_ENABLED", "MCP_HOST", "MCP_PORT", "MCP_AUTH_TOKEN",
-    "CAMERA_MCP_TOKEN", "S3_AWS_DEFAULT_REGION", "S3_AWS_ACCESS_KEY", "S3_AWS_SECRET_ACCESS_KEY",
+    "CAMERA_MCP_TOKEN", "CAMERA_API_KEY", "S3_AWS_DEFAULT_REGION", "S3_AWS_ACCESS_KEY", "S3_AWS_SECRET_ACCESS_KEY",
 )
-SECRET_ENV = {"MCP_AUTH_TOKEN", "CAMERA_MCP_TOKEN", "S3_AWS_ACCESS_KEY", "S3_AWS_SECRET_ACCESS_KEY"}
+SECRET_ENV = {"MCP_AUTH_TOKEN", "CAMERA_MCP_TOKEN", "CAMERA_API_KEY", "S3_AWS_ACCESS_KEY", "S3_AWS_SECRET_ACCESS_KEY"}
 
 
 def mcp_auth_token_from_env() -> str | None:
@@ -159,6 +159,12 @@ def _as_bool(value) -> bool:
     return bool(value)
 
 
+def server_headers() -> dict[str, str]:
+    """Proves to the AuraAI server that this is one of our cameras. Empty when no key is set."""
+    key = os.environ.get("CAMERA_API_KEY")
+    return {"X-Camera-Key": key} if key else {}
+
+
 def wait_for_internet(url: str = "https://google.com") -> None:
     while True:
         try:
@@ -187,7 +193,7 @@ def fetch_view_info(device_id: str, retry_s: float = 5.0) -> dict:
     logger.info(f"View info API: {url}")
     while True:
         try:
-            r = requests.get(url, timeout=10)
+            r = requests.get(url, headers=server_headers(), timeout=10)
             if r.status_code == 200:
                 return r.json()
             logger.error(f"Failed to get view info: {r.status_code} -> {r.text}")

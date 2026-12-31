@@ -17,8 +17,9 @@ logger = logging.getLogger(__name__)
 
 
 class WebSocketSender:
-    def __init__(self, url: str, q_max: int, on_server_message=None):
+    def __init__(self, url: str, q_max: int, on_server_message=None, headers: dict[str, str] | None = None):
         self.url = url
+        self.headers = headers or {}
         self.q_max = q_max
         self.on_server_message = on_server_message
         self._queue: deque[str] = deque()
@@ -76,6 +77,7 @@ class WebSocketSender:
         with self._app_lock:
             self._app = websocket.WebSocketApp(
                 self.url,
+                header=self.headers,
                 on_open=self._on_open,
                 on_message=self._on_message,
                 on_error=self._on_error,
@@ -91,7 +93,7 @@ class WebSocketSender:
         while True:
             try:
                 probe = websocket.WebSocket()
-                probe.connect(self.url, timeout=5)
+                probe.connect(self.url, timeout=5, header=self.headers)
                 probe.close()
                 break
             except Exception as e:
