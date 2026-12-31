@@ -90,6 +90,7 @@ variables already exported in the shell. The startup log lists the files loaded 
 on the client when you get `401 unauthorized`.
 
 ```
+CAMERA_API_KEY=<same value as on the Aura API server>   # sent as X-Camera-Key to the API and port 8000
 MCP_AUTH_TOKEN=<long random string>   # strongly recommended; clients send Authorization: Bearer <token>
                                       # CAMERA_MCP_TOKEN is accepted as a fallback name
 MCP_PORT=8765                         # optional
